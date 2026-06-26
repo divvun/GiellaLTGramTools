@@ -114,12 +114,13 @@ class GramCheckerSentenceError(Exception):
 class GramChecker:
     def __init__(
         self,
+        checker_command: str,
         ignore_typos: bool = False,
         num_processes: int | None = None,
     ):
         self.ignore_typos = ignore_typos
         self.num_processes = num_processes
-        self.checker = ""
+        self.checker = checker_command
 
     def remove_foreign(
         self,

@@ -12,14 +12,15 @@ import click
 import yaml
 from yaml import FullLoader, load
 
+from giellaltgramtools.command_builder import to_runtime
 from giellaltgramtools.common import COLORS
 from giellaltgramtools.finaloutput import FinalOutput
+from giellaltgramtools.gramchecker import GramChecker
 from giellaltgramtools.gramtest import GramTest
 from giellaltgramtools.nooutput import NoOutput
 from giellaltgramtools.normaloutput import NormalOutput
 from giellaltgramtools.testdata import TestData
 from giellaltgramtools.yaml_config import YamlConfig
-from giellaltgramtools.yaml_gramchecker import YamlGramChecker
 from giellaltgramtools.yaml_test_file import load_yaml_file
 
 
@@ -147,7 +148,13 @@ class YamlGramTest(GramTest):
         if not self.config.tests:
             return []
 
-        grammarchecker = YamlGramChecker(self.config)
+        grammarchecker = GramChecker(
+            checker_command=to_runtime(
+                spec=self.config.spec.absolute(), variant=self.config.variant
+            ),
+            ignore_typos=False,
+            num_processes=self.config.num_processes,
+        )
         return grammarchecker.make_test_results(self.config.tests, self.config.variant)
 
     def move_passes_from_fail(self) -> None:
