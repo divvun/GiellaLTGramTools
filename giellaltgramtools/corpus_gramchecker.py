@@ -16,7 +16,7 @@ class CorpusGramChecker(GramChecker):
     def __init__(self, config: CorpusConfig):
         super().__init__(config.ignore_typos, config.num_processes)
         self.config = config
-        self.checker = self.app()
+        self.checker = self.command()
 
     @staticmethod
     def print_error(string: str) -> None:
@@ -47,7 +47,7 @@ class CorpusGramChecker(GramChecker):
 
         raise SystemExit(5)
 
-    def app(self):
+    def command(self):
         spec_file = self.config.spec
 
         checker_spec = (

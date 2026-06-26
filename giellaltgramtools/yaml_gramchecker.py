@@ -52,7 +52,7 @@ class YamlGramChecker(GramChecker):
         self.config = config
         # Check if runtime should be used
         self.use_runtime = config.use_runtime
-        self.checker = self.app()
+        self.checker = self.command()
 
     @staticmethod
     def print_error(string):
@@ -82,7 +82,7 @@ class YamlGramChecker(GramChecker):
 
         raise SystemExit(5)
 
-    def app(self):
+    def command(self):
         spec_file = self.config.spec
 
         # Check if we should use divvun-runtime
