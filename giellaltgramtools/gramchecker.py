@@ -50,8 +50,8 @@ def check_paragraphs(
     """Check grammar of paragraphs.
 
     Args:
-        command (str): Command to run (divvun-checker or divvun-runtime)
-        paragraphs (str): Lines split by newlines.
+        command: Command to run (divvun-checker or divvun-runtime)
+        paragraphs: Lines split by newlines.
             The grammarchecker checks each line separately.
     Returns:
         str: String version of grammarchecker output in divvun-checker format.
@@ -90,8 +90,10 @@ def check_paragraphs_in_parallel(
     """Check grammar of paragraphs in parallel.
 
     Args:
-        command (str): Command to run (divvun-checker or divvun-runtime)
-        paragraphs (list): List of paragraphs.
+        command: Command to run (divvun-checker or divvun-runtime)
+        paragraphs: List of paragraphs.
+        num_processes: Number of processes to use.
+            If None, uses the number of CPU cores.
     Returns:
         str: String version of grammarchecker outputs in divvun-checker format.
     """
