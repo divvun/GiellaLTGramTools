@@ -11,7 +11,19 @@ def count_test_cases(test_directory: str, filter_string: str) -> int:
 
 
 def report_test_counts(test_directory: str) -> None:
-    pass_count = count_test_cases(test_directory, "PASS")
-    fail_count = count_test_cases(test_directory, "FAIL")
-    print(f"Total PASS tests: {pass_count}")
-    print(f"Total FAIL tests: {fail_count}")
+    """Count and report the number of PASS and FAIL tests in a given directory."""
+    pass_count = sum(count_test_cases(test_directory, "PASS"))
+    fail_count = sum(count_test_cases(test_directory, "FAIL"))
+    print(
+        dumps(
+            {
+                "pass": pass_count,
+                "fail": fail_count,
+                "total": pass_count + fail_count,
+                "percent": round(100 * pass_count / (pass_count + fail_count), 1)
+                if (pass_count + fail_count) > 0
+                else 0,
+            },
+            indent=4,
+        )
+    )
