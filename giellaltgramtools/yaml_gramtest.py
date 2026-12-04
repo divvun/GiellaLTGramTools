@@ -158,12 +158,14 @@ class YamlGramTest(GramTest):
         return grammarchecker.make_test_results(self.config.tests, self.config.variant)
 
     def move_passes_from_fail(self) -> None:
-        if "FAIL" in self.config.test_file.name and any(self.test_outcomes):
+        if "FAIL" in self.config.test_file.name:
             passing_tests = [
                 self.config.tests[index]
                 for (index, test_result) in enumerate(self.test_outcomes)
                 if test_result
             ]
+            if not passing_tests:
+                return
 
             pass_path = Path(str(self.config.test_file).replace("FAIL", "PASS"))
             if not pass_path.exists():
@@ -187,12 +189,14 @@ class YamlGramTest(GramTest):
             self.config.test_file.write_text("\n".join(fail_contents) + "\n")
 
     def move_fails_from_pass(self) -> None:
-        if "PASS" in self.config.test_file.name and any(self.test_outcomes):
+        if "PASS" in self.config.test_file.name:
             failing_tests = [
                 self.config.tests[index]
                 for (index, test_result) in enumerate(self.test_outcomes)
                 if not test_result
             ]
+            if not failing_tests:
+                return
 
             fail_path = Path(str(self.config.test_file).replace("PASS", "FAIL"))
             if not fail_path.exists():
