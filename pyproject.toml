@@ -1,29 +1,45 @@
-[tool.poetry]
+[project]
 name = "GiellaLTGramTools"
 version = "1.16.0"
 description = "Package and test grammar files for the GiellaLT project"
-authors = ["Børre Gaup <albbas@gmail.com>"]
+authors = [{ name = "Børre Gaup", email = "albbas@gmail.com" }]
+requires-python = ">=3.12,<4"
 readme = "README.md"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+]
+dependencies = [
+    "pyyaml>=6.0.1,<7",
+    "corpustools",
+]
 
-[tool.poetry.dependencies]
-python = "^3.10"
-pyyaml = "^6.0.1"
-corpustools = {git = "https://github.com/giellalt/CorpusTools"}
+[project.scripts]
+gtgramtool = "giellaltgramtools.gramtool:main"
 
+[dependency-groups]
+dev = [
+    "mypy>=1.19.1,<2",
+    "types-pyyaml>=6.0.12,<7",
+    "types-lxml>=2026.1.1,<2027",
+    "pytest>=9.0.2,<10",
+    "ruff>=0.14.11,<0.15",
+]
 
-[tool.poetry.group.dev.dependencies]
-mypy = "^1.19.1"
-types-pyyaml = "^6.0.12"
-types-lxml = "^2026.1.1"
-pytest = "^9.0.2"
-ruff = "^0.14.11"
+[tool.uv]
+default-groups = "all"
 
-[tool.poetry.scripts]
-gtgramtool="giellaltgramtools.gramtool:main"
+[tool.uv.sources]
+corpustools = { git = "https://github.com/giellalt/CorpusTools" }
+
+[tool.uv.build-backend]
+module-root = ""
 
 [build-system]
-requires = ["poetry-core"]
-build-backend = "poetry.core.masonry.api"
+requires = ["uv_build>=0.13.12,<0.14.0"]
+build-backend = "uv_build"
 
 [tool.ruff]
 line-length = 88
