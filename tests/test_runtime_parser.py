@@ -305,6 +305,8 @@ def test_split_json_by_sentences_multiple():
 
 def test_split_json_by_sentences_no_errors():
     """Test splitting sentences with no errors."""
+    text = "Correct sentence.\nAnother one."
+    text_parts = text.split("\n")
     runtime_dict = {
         "text": "Correct sentence.\nAnother one.",
         "errors": [],
@@ -314,8 +316,8 @@ def test_split_json_by_sentences_no_errors():
 
     result = runtime_to_grammar_error_annotated_sentences(json_output)
 
-    assert len(result) == 2
-    assert result[0].sentence == "Correct sentence."
+    assert len(result) == len(text_parts)
+    assert result[0].sentence == text_parts[0]
     assert len(result[0].errors) == 0
-    assert result[1].sentence == "Another one."
+    assert result[1].sentence == text_parts[1]
     assert len(result[1].errors) == 0
