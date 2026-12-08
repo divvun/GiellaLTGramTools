@@ -1,8 +1,7 @@
 {
-  "python.languageServer": "None",
-  "python-envs.defaultEnvManager": "ms-python.python:poetry",
-  "python-envs.defaultPackageManager": "ms-python.python:poetry",
+  "python-envs.defaultEnvManager": "ms-python.python:venv",
+  "python-envs.defaultPackageManager": "ms-python.python:uv",
   "chat.tools.terminal.autoApprove": {
-    "poetry": true
+    "uv": true
   }
 }
