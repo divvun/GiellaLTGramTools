@@ -19,12 +19,16 @@
 """GiellaLT tools for grammarchecker needs."""
 
 import multiprocessing
+import os
 import sys
+from contextlib import redirect_stdout
 from datetime import date
+from io import StringIO
 from pathlib import Path
 from subprocess import CalledProcessError
 
 import click
+import yaml as yaml_parser
 
 from giellaltgramtools.asr_gramcheck import asr_output_checker
 from giellaltgramtools.candidates import create_yaml_candidates
@@ -221,6 +225,135 @@ def compare(language: str):
 def count_tests(test_directory: str):
     """Count the number of PASS and FAIL tests in a given directory."""
     report_test_counts(test_directory)
+
+
+def is_yaml_file_valid(file_path: Path) -> bool:
+    try:
+        yaml_parser.safe_load(file_path.read_text())
+        return True
+    except yaml_parser.YAMLError:
+        return False
+
+
+def run_grammar_test(
+    ctx: click.Context, test_file: str, move_tests: bool = False
+) -> None:
+    ctx.obj["move_tests"] = move_tests
+    try:
+        tester = YamlGramTest(ctx, Path(test_file))
+        ret = tester.run()
+        sys.stdout.write(str(tester))
+        if ret and not move_tests:
+            sys.exit(ret)
+    except (
+        GramCheckerSentenceError,
+        YamlTestFileError,
+        YamlDuplicateError,
+        GrammarCheckerCommandError,
+    ) as error:
+        if move_tests:
+            return
+        print(str(error), file=sys.stderr)
+        sys.exit(99)
+    except KeyboardInterrupt:
+        sys.exit(130)
+
+
+@main.command("check-all")
+@click.argument("language_code")
+@click.option(
+    "--continue-after",
+    type=str,
+    default=None,
+    help="Continue from a specific test file.",
+)
+@click.option(
+    "--check-only",
+    is_flag=True,
+    help="Run PASS tests only; do not move tests or write a test report.",
+)
+@click.pass_context
+def check_all(  # noqa: C901
+    ctx: click.Context,
+    language_code: str,
+    continue_after: str,
+    check_only: bool,
+):
+    """Run all grammar-checker test files for a language."""
+    ctx.ensure_object(dict)
+    ctx.obj = {
+        "colour": True,
+        "hide_passes": True,
+        "spec": None,
+        "variant": None,
+        "use_runtime": True,
+        "cpus": "full",
+        "num_processes": cpu_profile_to_processes("full"),
+        "output": "normal",
+        "move_tests": False,
+        "remove_dupes": False,
+    }
+
+    gtlangs = os.getenv("GTLANGS")
+    if gtlangs is None:
+        print("GTLANGS environment variable is not set.")
+        sys.exit(1)
+
+    test_directory = Path(gtlangs).joinpath(
+        f"lang-{language_code}/tools/grammarcheckers/tests"
+    )
+    all_files = sorted(test_directory.glob("*.yaml"))
+    failing_files = [
+        file_path for file_path in all_files if not is_yaml_file_valid(file_path)
+    ]
+    if failing_files:
+        print("The following test files are invalid YAML:")
+        for file_path in failing_files:
+            print(f" - {file_path}")
+        sys.exit(1)
+
+    pass_files = sorted(test_directory.glob("*PASS.yaml"))
+    total_tests = len(pass_files)
+    if not pass_files:
+        print(
+            f"No PASS test files found for language '{language_code}'",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
+    continue_index = -1
+    if continue_after:
+        try:
+            continue_index = next(
+                index
+                for index, file_path in enumerate(pass_files)
+                if file_path.name == continue_after
+            )
+            pass_files = pass_files[continue_index + 1 :]
+            if pass_files:
+                print(f"Starting at {continue_index + 2} of {total_tests} tests.")
+            else:
+                print(f"No PASS tests remaining after {continue_after}.")
+        except StopIteration:
+            print(f"File '{continue_after}' not found in the list of test files.")
+            sys.exit(1)
+
+    for index, test_file in enumerate(pass_files, start=continue_index + 2):
+        print(f"{index}/{total_tests} '{test_file}'")
+        run_grammar_test(ctx, test_file.absolute().as_posix())
+
+    if check_only:
+        return
+
+    fail_files = sorted(test_directory.glob("*-FAIL.yaml"))
+    for index, test_file in enumerate(fail_files, start=1):
+        print(f"{index}/{len(fail_files)} Moving {test_file}")
+        run_grammar_test(ctx, test_file.absolute().as_posix(), move_tests=True)
+
+    test_report = StringIO()
+    with redirect_stdout(test_report):
+        report_test_counts(test_directory.as_posix())
+    test_directory.joinpath("test_report.json").write_text(test_report.getvalue())
 
 
 @main.command()
