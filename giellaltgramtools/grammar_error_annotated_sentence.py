@@ -6,13 +6,11 @@ from corpustools.error_annotated_sentence import (
     parse_markup_to_sentence,
 )
 
-from giellaltgramtools.divvun_checker_fixes import fix_aistton
 from giellaltgramtools.errordata import (
     ErrorData,
-    divvun_checker_to_error_data,
     error_markup_to_error_data,
 )
-from giellaltgramtools.errordatas import ErrorDatas, sort_by_range
+from giellaltgramtools.errordatas import ErrorDatas
 
 
 @dataclass(frozen=True)
@@ -71,15 +69,7 @@ def divvun_checker_output_to_grammar_error_annotated_sentence(
 ) -> GrammarErrorAnnotatedSentence:
     gram_error = json.loads(divvun_checker_output)
     return GrammarErrorAnnotatedSentence(
-        sentence=gram_error.get("text"),
-        errors=sort_by_range(
-            fix_aistton(
-                [
-                    divvun_checker_to_error_data(d_error)
-                    for d_error in gram_error.get("errs")
-                ]
-            )
-        ),
+        sentence=gram_error.get("text"), errors=gram_error.get("errors")
     )
 
 

@@ -8,13 +8,10 @@
 
 import json
 import re
-from dataclasses import asdict, dataclass
-from pprint import pprint
+from dataclasses import dataclass
 
-from giellaltgramtools.divvun_checker_fixes import fix_aistton
-from giellaltgramtools.divvun_runtime_fixes import divvun_runtime_to_aistton
 from giellaltgramtools.errordata import ErrorData
-from giellaltgramtools.errordatas import ErrorDatas, sort_by_range
+from giellaltgramtools.errordatas import ErrorDatas
 from giellaltgramtools.grammar_error_annotated_sentence import (
     GrammarErrorAnnotatedSentence,
 )
@@ -214,32 +211,7 @@ def runtime_to_grammar_error_annotated_sentences(
         )
         current_pos = sentence_end + 1
 
-    oi: list[GrammarErrorAnnotatedSentence] = []
-    for new_data in new_datas:
-        new_errors = []
-        for error in new_data.errors:
-            if error.error_type == "quotation-marks":
-                try:
-                    new_errors.append(divvun_runtime_to_aistton(error))
-                except ValueError as error_:
-                    print("Failed")
-                    pprint(asdict(new_data))
-                    print(f"{error_!r}")
-                    new_errors.append(error)
-            else:
-                new_errors.append(error)
-        try:
-            oi.append(
-                GrammarErrorAnnotatedSentence(
-                    sentence=new_data.sentence,
-                    errors=sort_by_range(fix_aistton(new_errors)),
-                )
-            )
-        except ValueError as error:
-            print("Failed")
-            pprint(asdict(new_data))
-            print(f"{error!r}")
-    return oi
+    return new_datas
 
 
 def byte_offset_to_char_offset(text: str, byte_offset: int) -> int:
