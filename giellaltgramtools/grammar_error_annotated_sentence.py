@@ -44,7 +44,7 @@ def from_test_sentence(text: str) -> GrammarErrorAnnotatedSentence:
         ValueError: If there are errors in parsing the test sentence.
     """
     return error_annotated_sentence_to_grammar_error_annotated_sentence(
-        parse_markup_to_sentence(iter(f"{text}." if text[-1] not in ".!?" else text))
+        parse_markup_to_sentence(iter(text))
     )
 
 
