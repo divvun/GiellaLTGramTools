@@ -15,5 +15,5 @@ class YamlConfig:
     move_tests: bool = False
     tests: list[str] = field(default_factory=list)
     test_file: Path = Path()
-    use_runtime: bool = False
+    use_runtime: bool = True
     num_processes: int | None = None

@@ -84,9 +84,9 @@ def main(ctx: click.Context):
     help="""Which variant should be used.""",
 )
 @click.option(
-    "--use-runtime",
+    "--no-runtime",
     is_flag=True,
-    help="Use divvun-runtime instead of divvun-checker",
+    help="Use divvun-checker instead of divvun-runtime (the default)",
 )
 @click.option(
     "--cpus",
@@ -102,7 +102,7 @@ def test(  # noqa: PLR0913
     hide_passes: bool,
     spec: str,
     variant: str,
-    use_runtime: bool,
+    no_runtime: bool,
     cpus: str,
 ):
     """Test the grammars."""
@@ -112,7 +112,7 @@ def test(  # noqa: PLR0913
         "hide_passes": hide_passes,
         "spec": spec,
         "variant": variant,
-        "use_runtime": use_runtime,
+        "use_runtime": not no_runtime,
         "cpus": cpus,
         "num_processes": cpu_profile_to_processes(cpus),
     }
