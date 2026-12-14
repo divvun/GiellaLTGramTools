@@ -32,7 +32,6 @@ import yaml as yaml_parser
 
 from giellaltgramtools.asr_gramcheck import asr_output_checker
 from giellaltgramtools.candidates import create_yaml_candidates
-from giellaltgramtools.comparator import engine_comparator
 from giellaltgramtools.corpus_gramtest import CorpusGramTest
 from giellaltgramtools.count_tests import report_test_counts
 from giellaltgramtools.gramchecker import GrammarCheckerCommandError
@@ -211,13 +210,6 @@ def xml(ctx: click.Context, count_typos: bool, targets: list[str]):
 def build_archive(pipe_spec: str, archive_name: str):
     """Build the grammar archive."""
     make_archive(pipe_spec, archive_name)
-
-
-@main.command()
-@click.argument("language")
-def compare(language: str):
-    """Compare divvun-checker and divvun-runtime test results."""
-    engine_comparator(language)
 
 
 @main.command()
