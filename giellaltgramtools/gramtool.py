@@ -53,7 +53,8 @@ def cpu_profile_to_processes(cpu_profile: str) -> int:
         return max(1, total_cpus // 2)
     if cpu_profile == "three-quarters":
         return max(1, (total_cpus * 3) // 4)
-    return total_cpus
+    # Leave one core free so the machine stays responsive.
+    return max(1, total_cpus - 1)
 
 
 def ensure_runtime_version() -> None:
@@ -104,7 +105,8 @@ def main(ctx: click.Context):
     default="full",
     type=click.Choice(CPU_CHOICES),
     show_default=True,
-    help="How many CPU cores to use: single, half, three-quarters, or full",
+    help="How many CPU cores to use: single, half, three-quarters, "
+    "or full (all but one)",
 )
 @click.pass_context
 def test(  # noqa: PLR0913
@@ -409,7 +411,8 @@ def check_all(  # noqa: C901
     default="full",
     type=click.Choice(CPU_CHOICES),
     show_default=True,
-    help="How many CPU cores to use: single, half, three-quarters, or full",
+    help="How many CPU cores to use: single, half, three-quarters, "
+    "or full (all but one)",
 )
 def create_candidates(
     archive_path: str,
@@ -439,7 +442,8 @@ def create_candidates(
     default="full",
     type=click.Choice(CPU_CHOICES),
     show_default=True,
-    help="How many CPU cores to use: single, half, three-quarters, or full",
+    help="How many CPU cores to use: single, half, three-quarters, "
+    "or full (all but one)",
 )
 def gramcheck_asr_output(
     archive_path: str,

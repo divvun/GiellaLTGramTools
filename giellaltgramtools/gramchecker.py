@@ -102,7 +102,7 @@ def check_paragraphs_in_parallel(
         command: Command to run (divvun-checker or divvun-runtime)
         paragraphs: List of paragraphs.
         num_processes: Number of processes to use.
-            If None, uses the number of CPU cores.
+            If None, uses all CPU cores but one.
     Returns:
         str: String version of grammarchecker outputs in divvun-checker format.
     """
@@ -110,7 +110,7 @@ def check_paragraphs_in_parallel(
         return []
 
     with_command = partial(check_paragraphs, command)
-    num_processes = num_processes or multiprocessing.cpu_count()
+    num_processes = num_processes or max(1, multiprocessing.cpu_count() - 1)
     # One chunk per process, so each process starts the checker only once.
     chunked_data = list(split_evenly(paragraphs, num_processes))
     num_processes = len(chunked_data)
