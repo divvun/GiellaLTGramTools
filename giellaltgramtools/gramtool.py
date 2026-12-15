@@ -36,6 +36,7 @@ from giellaltgramtools.corpus_gramtest import CorpusGramTest
 from giellaltgramtools.count_tests import report_test_counts
 from giellaltgramtools.gramchecker import GrammarCheckerCommandError
 from giellaltgramtools.make_grammarchecker_zip import make_archive
+from giellaltgramtools.runtime_version import RuntimeVersionError, check_runtime_version
 from giellaltgramtools.yaml_gramchecker import GramCheckerSentenceError
 from giellaltgramtools.yaml_gramtest import YamlDuplicateError, YamlGramTest
 from giellaltgramtools.yaml_test_file import YamlTestFileError
@@ -52,6 +53,15 @@ def cpu_profile_to_processes(cpu_profile: str) -> int:
     if cpu_profile == "three-quarters":
         return max(1, (total_cpus * 3) // 4)
     return total_cpus
+
+
+def ensure_runtime_version() -> None:
+    """Exit with an error if divvun-runtime is missing or too old."""
+    try:
+        check_runtime_version()
+    except RuntimeVersionError as error:
+        print(error, file=sys.stderr)
+        sys.exit(1)
 
 
 @click.group()
@@ -116,6 +126,8 @@ def test(  # noqa: PLR0913
         "cpus": cpus,
         "num_processes": cpu_profile_to_processes(cpus),
     }
+    if not no_runtime:
+        ensure_runtime_version()
 
 
 @test.command()
@@ -285,6 +297,7 @@ def check_all(  # noqa: C901
         "move_tests": False,
         "remove_dupes": False,
     }
+    ensure_runtime_version()
 
     gtlangs = os.getenv("GTLANGS")
     if gtlangs is None:
