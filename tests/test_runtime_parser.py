@@ -92,7 +92,11 @@ def test_parse_runtime_response_with_errors():
 
 def test_parse_runtime_response_with_ansi_codes():
     """Test parsing runtime response with ANSI color codes."""
-    output = '\x1b[48;2;239;241;245m{"text": "test", "errors": [], "encoding": "utf-8"}\x1b[0m'
+    output = (
+        "\x1b[48;2;239;241;245m"
+        '{"text": "test", "errors": [], "encoding": "utf-8"}'
+        "\x1b[0m"
+    )
     result = parse_runtime_response(output)
     assert result.text == "test"
     assert len(result.errors) == 0
