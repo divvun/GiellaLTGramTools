@@ -32,6 +32,7 @@ import yaml as yaml_parser
 
 from giellaltgramtools.asr_gramcheck import asr_output_checker
 from giellaltgramtools.candidates import create_yaml_candidates
+from giellaltgramtools.check_all_gramtest import CheckAllGramTest
 from giellaltgramtools.corpus_gramtest import CorpusGramTest
 from giellaltgramtools.count_tests import report_test_counts
 from giellaltgramtools.gramchecker import GrammarCheckerCommandError
@@ -263,6 +264,42 @@ def run_grammar_test(
         sys.exit(130)
 
 
+def check_pass_files(ctx: click.Context, pass_files: list[Path]) -> None:
+    """Check the tests from all PASS files in one go.
+
+    Report the tests that fail, and exit if any did.
+    """
+    try:
+        tester = CheckAllGramTest(
+            [pass_file.absolute() for pass_file in pass_files],
+            num_processes=ctx.obj["num_processes"],
+        )
+        print(
+            f"Checking {tester.number_of_tests} tests from "
+            f"{len(pass_files)} PASS files."
+        )
+        ret = tester.run()
+        sys.stdout.write(str(tester))
+    except (
+        GramCheckerSentenceError,
+        YamlTestFileError,
+        YamlDuplicateError,
+        GrammarCheckerCommandError,
+    ) as error:
+        message = (
+            "\n".join(str(arg) for arg in error.args)
+            if isinstance(error, GramCheckerSentenceError)
+            else str(error)
+        )
+        print(message, file=sys.stderr)
+        sys.exit(99)
+    except KeyboardInterrupt:
+        sys.exit(130)
+
+    if ret:
+        sys.exit(ret)
+
+
 @main.command("check-all")
 @click.argument("language_code")
 @click.option(
@@ -343,9 +380,7 @@ def check_all(  # noqa: C901
             print(f"File '{continue_after}' not found in the list of test files.")
             sys.exit(1)
 
-    for index, test_file in enumerate(pass_files, start=continue_index + 2):
-        print(f"{index}/{total_tests} '{test_file}'")
-        run_grammar_test(ctx, test_file.absolute().as_posix())
+    check_pass_files(ctx, pass_files)
 
     if check_only:
         return

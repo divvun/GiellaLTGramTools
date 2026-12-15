@@ -155,7 +155,9 @@ class YamlGramTest(GramTest):
             ignore_typos=False,
             num_processes=self.config.num_processes,
         )
-        return grammarchecker.make_test_results(self.config.tests, self.config.variant)
+        return grammarchecker.make_test_results(
+            self.config.tests, self.config.test_file.as_posix()
+        )
 
     def move_passes_from_fail(self) -> None:
         if "FAIL" in self.config.test_file.name:

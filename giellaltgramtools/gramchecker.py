@@ -230,15 +230,31 @@ class GramChecker:
         return valid_tests
 
     def make_test_results(self, tests: list[str], filename: str) -> Iterable[TestData]:
-        try:
-            error_datas: list[GrammarErrorAnnotatedSentence] = self.make_error_datas(
-                tests
-            )
-        except GramCheckerSentenceError as error:
-            print(f"Error in {filename}:", file=sys.stderr)
-            for message in error.args:
-                print(message, file=sys.stderr)
-            raise SystemExit() from error
+        return self.make_test_results_for_files({filename: tests})
+
+    def make_test_results_for_files(
+        self, tests_by_file: dict[str, list[str]]
+    ) -> Iterable[TestData]:
+        """Check the tests from several files in one go.
+
+        Args:
+            tests_by_file: Test sentences keyed by the file they come from.
+        Returns:
+            Test results in the same order as the tests, each tagged with
+            the file it comes from.
+        """
+        error_datas: list[GrammarErrorAnnotatedSentence] = []
+        filenames: list[str] = []
+        for filename, tests in tests_by_file.items():
+            try:
+                file_error_datas = self.make_error_datas(tests)
+            except GramCheckerSentenceError as error:
+                print(f"Error in {filename}:", file=sys.stderr)
+                for message in error.args:
+                    print(message, file=sys.stderr)
+                raise SystemExit() from error
+            error_datas.extend(file_error_datas)
+            filenames.extend([filename] * len(file_error_datas))
 
         grammar_datas = check_paragraphs_in_parallel(
             self.checker,
@@ -246,28 +262,26 @@ class GramChecker:
             num_processes=self.num_processes,
         )
 
-        differing_sentences: list[tuple[str, str]] = [
-            (item[0].sentence, item[1].sentence)
-            for item in zip(error_datas, grammar_datas, strict=True)
-            if item[0].sentence != item[1].sentence
-        ]
-        if differing_sentences:
-            for test_sentence, gramcheck_sentence in differing_sentences:
-                error_messages = (
-                    f"'{test_sentence}' -> Input to GramDivvun\n"
-                    f"'{gramcheck_sentence}' -> Output from GramDivvun\n"
-                )
+        for error_data, grammar_data, filename in zip(
+            error_datas, grammar_datas, filenames, strict=True
+        ):
+            if error_data.sentence != grammar_data.sentence:
                 raise GramCheckerSentenceError(
-                    f"ERROR: GramDivvun has changed test sentences.\n{error_messages}",
+                    "ERROR: GramDivvun has changed test sentences.\n"
+                    f"In {filename}:\n"
+                    f"'{error_data.sentence}' -> Input to GramDivvun\n"
+                    f"'{grammar_data.sentence}' -> Output from GramDivvun\n",
                     "Tip: Check the test sentences using the grammar checker modes.",
                 )
 
         return (
             self.clean_data(
-                sentence=item[0].sentence,
-                expected_errors=item[0].errors,
-                gramcheck_errors=item[1].errors,
+                sentence=error_data.sentence,
+                expected_errors=error_data.errors,
+                gramcheck_errors=grammar_data.errors,
                 filename=filename,
             )
-            for item in zip(error_datas, grammar_datas, strict=True)
+            for error_data, grammar_data, filename in zip(
+                error_datas, grammar_datas, filenames, strict=True
+            )
         )
