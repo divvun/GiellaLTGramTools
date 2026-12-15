@@ -78,10 +78,19 @@ def check_paragraphs(
     )
 
 
-def chunks(lst: list[str], n: int) -> Iterator[list[str]]:
-    """Yield successive n-sized chunks from lst."""
-    for i in range(0, len(lst), n):
-        yield lst[i : i + n]
+def split_evenly(lst: list[str], parts: int) -> Iterator[list[str]]:
+    """Split lst into at most `parts` consecutive chunks of nearly equal size.
+
+    Chunk sizes differ by at most one, and no chunk is empty.
+    """
+    parts = max(1, min(parts, len(lst)))
+    size, remainder = divmod(len(lst), parts)
+    start = 0
+    for index in range(parts):
+        end = start + size + (1 if index < remainder else 0)
+        if end > start:
+            yield lst[start:end]
+        start = end
 
 
 def check_paragraphs_in_parallel(
@@ -97,9 +106,14 @@ def check_paragraphs_in_parallel(
     Returns:
         str: String version of grammarchecker outputs in divvun-checker format.
     """
+    if not paragraphs:
+        return []
+
     with_command = partial(check_paragraphs, command)
     num_processes = num_processes or multiprocessing.cpu_count()
-    chunked_data = list(chunks(paragraphs, 10))
+    # One chunk per process, so each process starts the checker only once.
+    chunked_data = list(split_evenly(paragraphs, num_processes))
+    num_processes = len(chunked_data)
 
     with multiprocessing.Pool(processes=num_processes) as pool:
         grammar_chunks = pool.map(with_command, chunked_data)
